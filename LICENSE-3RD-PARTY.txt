@@ -2982,7 +2982,7 @@ limitations under the License.
 -----------------------------------------------------------------------------
                         Apache License 2.0
         applies to: 
-        - anyhow 1.0.104 (https://github.com/dtolnay/anyhow)
+        - anyhow 1.0.105 (https://github.com/dtolnay/anyhow)
         - bollard-stubs 1.53.1-rc.29.3.1 (https://crates.io/crates/bollard-stubs)
         - itoa 1.0.15 (https://github.com/dtolnay/itoa)
         - libc 0.2.191 (https://github.com/rust-lang/libc)
@@ -3634,8 +3634,8 @@ DEALINGS IN THE SOFTWARE.
 -----------------------------------------------------------------------------
                         MIT License
         applies to: 
-        - jiff-core 1.0.1 (https://github.com/BurntSushi/jiff)
-        - jiff 1.0.1 (https://github.com/BurntSushi/jiff)
+        - jiff-core 1.0.2 (https://github.com/BurntSushi/jiff)
+        - jiff 1.0.3 (https://github.com/BurntSushi/jiff)
         - memchr 2.7.5 (https://github.com/BurntSushi/memchr)
 -----------------------------------------------------------------------------
 
