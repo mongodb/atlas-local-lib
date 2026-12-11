@@ -1,6 +1,6 @@
 use bollard::{
     Docker,
-    container::LogOutput,
+    container::{LogOutput, StartContainerResult, StopContainerResult},
     exec::{CreateExecOptions, StartExecOptions, StartExecResults},
     models::{
         ContainerCreateBody, ContainerCreateResponse, ContainerInspectResponse, ContainerSummary,
@@ -156,6 +156,7 @@ impl DockerStopContainer for Docker {
     ) -> Result<(), DockerError> {
         self.stop_container(container_id, options)
             .await
+            .map(|_: StopContainerResult| ())
             .map_err(DockerError::from)
     }
 }
@@ -216,6 +217,7 @@ impl DockerStartContainer for Docker {
     ) -> Result<(), DockerError> {
         self.start_container(container_id, options)
             .await
+            .map(|_: StartContainerResult| ())
             .map_err(DockerError::from)
     }
 }

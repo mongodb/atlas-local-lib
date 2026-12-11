@@ -57,7 +57,7 @@ impl TryFrom<&ContainerStateStatusEnum> for State {
             ContainerStateStatusEnum::EMPTY => {
                 return Err(FromContainerStateStatusEnumError::EmptyState);
             }
-            ContainerStateStatusEnum::STOPPING => State::Exited,
+            ContainerStateStatusEnum::STOPPING | ContainerStateStatusEnum::STOPPED => State::Exited,
         })
     }
 }
