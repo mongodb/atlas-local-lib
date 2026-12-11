@@ -32,7 +32,7 @@ serde = ["dep:serde", "semver/serde"]
 bollard = []
 
 [dependencies]
-bollard = "0.21.0"
+bollard = "0.22.0"
 bytes = "1.11"
 futures = "0.3.32"
 futures-util = "0.3.31"
