@@ -1,3 +1,9 @@
+## [0.10.2] - 2026-12-11
+
+### 🐛 Bug Fixes
+
+- *(release)* Prepare releases via PR ([#233](https://github.com/mongodb/atlas-local-lib/pull/233))
+- *(ci)* Pin GitHub Actions to commit SHAs (VULN-6486, VULN-6485) ([#236](https://github.com/mongodb/atlas-local-lib/pull/236))
 ## [0.10.1] - 2026-11-25
 
 ### 🚀 Features
