@@ -11,7 +11,7 @@ authors = [
 ]
 repository = "https://github.com/mongodb/atlas-local-lib"
 documentation = "https://docs.rs/atlas-local"
-rust-version = "1.89"
+rust-version = "1.100"
 keywords = ["mongodb", "atlas", "docker", "database", "local"]
 categories = ["database", "development-tools"]
 
