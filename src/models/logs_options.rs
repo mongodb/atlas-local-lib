@@ -1,3 +1,5 @@
+use std::str::FromStr;
+
 use jiff::Timestamp;
 
 /// Specifies how many lines to retrieve from the tail of the logs.
@@ -23,10 +25,10 @@ impl From<u64> for Tail {
     }
 }
 
-impl TryFrom<&str> for Tail {
-    type Error = TailParseError;
+impl FromStr for Tail {
+    type Err = TailParseError;
 
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "all" => Ok(Tail::All),
             _ => s
@@ -41,7 +43,7 @@ impl TryFrom<String> for Tail {
     type Error = TailParseError;
 
     fn try_from(s: String) -> Result<Self, Self::Error> {
-        s.as_str().try_into()
+        Tail::from_str(&s)
     }
 }
 
@@ -143,31 +145,31 @@ mod tests {
     }
 
     #[test]
-    fn test_tail_try_from_str() {
+    fn test_tail_from_str() {
         // Valid values
-        assert_eq!(Tail::try_from("all").unwrap(), Tail::All);
-        assert_eq!(Tail::try_from("100").unwrap(), Tail::Number(100));
-        assert_eq!(Tail::try_from("0").unwrap(), Tail::Number(0));
+        assert_eq!(Tail::from_str("all").unwrap(), Tail::All);
+        assert_eq!(Tail::from_str("100").unwrap(), Tail::Number(100));
+        assert_eq!(Tail::from_str("0").unwrap(), Tail::Number(0));
 
         // Test invalid values
-        let result = Tail::try_from("ALL");
+        let result = Tail::from_str("ALL");
         assert!(result.is_err());
         assert!(matches!(
             result.unwrap_err(),
             TailParseError::InvalidValue(_)
         ));
 
-        let result = Tail::try_from("invalid");
+        let result = Tail::from_str("invalid");
         assert!(result.is_err());
         assert!(matches!(
             result.unwrap_err(),
             TailParseError::InvalidValue(_)
         ));
 
-        let result = Tail::try_from("-1");
+        let result = Tail::from_str("-1");
         assert!(result.is_err());
 
-        let result = Tail::try_from("");
+        let result = Tail::from_str("");
         assert!(result.is_err());
     }
 
