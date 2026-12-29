@@ -234,6 +234,7 @@ impl CreateDeploymentOptions {
 mod tests {
 
     use crate::models::BindingType;
+    use std::str::FromStr;
 
     use super::*;
 
@@ -256,7 +257,7 @@ mod tests {
             mongodb_initdb_root_username: Some("admin".to_string()),
             voyage_api_key: Some("voyage-api-key".to_string()),
             embedding_provider_endpoint: Some(
-                EmbeddingProviderEndpoint::try_from("https://api.voyageai.com/v1/embeddings")
+                EmbeddingProviderEndpoint::from_str("https://api.voyageai.com/v1/embeddings")
                     .unwrap(),
             ),
             load_sample_data: Some(true),

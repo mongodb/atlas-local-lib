@@ -1,4 +1,5 @@
 use std::fmt::{Display, Formatter};
+use std::str::FromStr;
 
 use url::Url;
 
@@ -34,10 +35,10 @@ impl TryFrom<String> for EmbeddingProviderEndpoint {
     }
 }
 
-impl TryFrom<&str> for EmbeddingProviderEndpoint {
-    type Error = String;
+impl FromStr for EmbeddingProviderEndpoint {
+    type Err = String;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -67,7 +68,7 @@ mod tests {
     #[test]
     fn accepts_https_embedding_endpoints() {
         let endpoint =
-            EmbeddingProviderEndpoint::try_from("https://api.voyageai.com/v1/embeddings").unwrap();
+            EmbeddingProviderEndpoint::from_str("https://api.voyageai.com/v1/embeddings").unwrap();
 
         assert_eq!(endpoint.as_str(), "https://api.voyageai.com/v1/embeddings");
     }
@@ -75,7 +76,7 @@ mod tests {
     #[test]
     fn rejects_non_https_embedding_endpoints() {
         assert_eq!(
-            EmbeddingProviderEndpoint::try_from("http://api.voyageai.com/v1/embeddings")
+            EmbeddingProviderEndpoint::from_str("http://api.voyageai.com/v1/embeddings")
                 .unwrap_err(),
             INVALID_ENDPOINT
         );
@@ -84,7 +85,7 @@ mod tests {
     #[test]
     fn rejects_invalid_embedding_endpoints() {
         assert_eq!(
-            EmbeddingProviderEndpoint::try_from("not a url").unwrap_err(),
+            EmbeddingProviderEndpoint::from_str("not a url").unwrap_err(),
             INVALID_ENDPOINT
         );
     }

@@ -1,4 +1,5 @@
 use std::fmt::{Display, Formatter};
+use std::str::FromStr;
 
 use crate::models::MongoDBVersion;
 
@@ -11,10 +12,10 @@ const TIMESTAMP_ERROR: &str =
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageTimestamp(String);
 
-impl TryFrom<&str> for ImageTimestamp {
-    type Error = String;
+impl FromStr for ImageTimestamp {
+    type Err = String;
 
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         let b = s.as_bytes();
         if b.len() != 16 {
             return Err(TIMESTAMP_ERROR.to_string());
@@ -46,10 +47,10 @@ pub enum ImageTag {
     SemverTimestamp(MongoDBVersion, ImageTimestamp),
 }
 
-impl TryFrom<&str> for ImageTag {
-    type Error = String;
+impl FromStr for ImageTag {
+    type Err = String;
 
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         let s = s.trim();
         if s == "preview" {
             return Ok(ImageTag::Preview);
@@ -59,11 +60,11 @@ impl TryFrom<&str> for ImageTag {
         }
         let Some((prefix, suffix)) = s.split_once('-') else {
             return Ok(ImageTag::Semver(
-                MongoDBVersion::try_from(s).map_err(|_| PARSE_ERROR.to_string())?,
+                MongoDBVersion::from_str(s).map_err(|_| PARSE_ERROR.to_string())?,
             ));
         };
-        let version = MongoDBVersion::try_from(prefix).map_err(|_| PARSE_ERROR.to_string())?;
-        let timestamp = ImageTimestamp::try_from(suffix)?;
+        let version = MongoDBVersion::from_str(prefix).map_err(|_| PARSE_ERROR.to_string())?;
+        let timestamp = ImageTimestamp::from_str(suffix)?;
         Ok(ImageTag::SemverTimestamp(version, timestamp))
     }
 }
@@ -85,21 +86,21 @@ mod tests {
 
     #[test]
     fn preview() {
-        let tag = ImageTag::try_from("preview").unwrap();
+        let tag = ImageTag::from_str("preview").unwrap();
         assert_eq!(tag, ImageTag::Preview);
         assert_eq!(tag.to_string(), "preview");
     }
 
     #[test]
     fn latest() {
-        let tag = ImageTag::try_from("latest").unwrap();
+        let tag = ImageTag::from_str("latest").unwrap();
         assert_eq!(tag, ImageTag::Latest);
         assert_eq!(tag.to_string(), "latest");
     }
 
     #[test]
     fn semver() {
-        let tag = ImageTag::try_from("8.0.0").unwrap();
+        let tag = ImageTag::from_str("8.0.0").unwrap();
         assert!(matches!(tag, ImageTag::Semver(_)));
         assert_eq!(tag.to_string(), "8.0.0");
     }
@@ -107,7 +108,7 @@ mod tests {
     #[test]
     fn semver_timestamp() {
         use crate::models::{MongoDBVersion, MongoDBVersionMajorMinorPatch};
-        let tag = ImageTag::try_from("8.2.4-20260217T084055Z").unwrap();
+        let tag = ImageTag::from_str("8.2.4-20260217T084055Z").unwrap();
         let expected_version = MongoDBVersion::MajorMinorPatch(MongoDBVersionMajorMinorPatch {
             major: 8,
             minor: 2,
@@ -123,18 +124,18 @@ mod tests {
 
     #[test]
     fn invalid() {
-        assert!(ImageTag::try_from("invalid").is_err());
-        assert!(ImageTag::try_from("1.2.3.4").is_err());
+        assert!(ImageTag::from_str("invalid").is_err());
+        assert!(ImageTag::from_str("1.2.3.4").is_err());
     }
 
     #[test]
     fn semver_timestamp_invalid_timestamp_rejected() {
         // Wrong length
-        assert!(ImageTag::try_from("8.2.4-20260217T08405").is_err()); // too short
-        assert!(ImageTag::try_from("8.2.4-20260217T0840550Z").is_err()); // too long
+        assert!(ImageTag::from_str("8.2.4-20260217T08405").is_err()); // too short
+        assert!(ImageTag::from_str("8.2.4-20260217T0840550Z").is_err()); // too long
         // Missing T
-        assert!(ImageTag::try_from("8.2.4-20260217084055Z").is_err());
+        assert!(ImageTag::from_str("8.2.4-20260217084055Z").is_err());
         // Non-digit in date or time
-        assert!(ImageTag::try_from("8.2.4-2026021XT084055Z").is_err());
+        assert!(ImageTag::from_str("8.2.4-2026021XT084055Z").is_err());
     }
 }
