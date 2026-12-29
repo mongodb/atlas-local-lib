@@ -1,4 +1,5 @@
 use std::fmt::{Display, Formatter};
+use std::str::FromStr;
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,10 +37,10 @@ const PARSE_ERROR_MESSAGE: &str = "Invalid MongoDB version format. Expected form
 /// Expected format: <major>[.<minor>[.<patch>]].
 /// Some examples: 8, 8.2, 8.2.1
 ///
-impl TryFrom<&str> for MongoDBVersion {
-    type Error = String;
+impl FromStr for MongoDBVersion {
+    type Err = String;
 
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         // Split the version string by '.' and parse each part as a u8.
         // If that fails, return the PARSE_ERROR_MESSAGE.
         let parts = s
@@ -90,7 +91,7 @@ mod tests {
 
     #[test]
     fn test_parse_major() {
-        let version = MongoDBVersion::try_from("8").unwrap();
+        let version = MongoDBVersion::from_str("8").unwrap();
         assert_eq!(
             version,
             MongoDBVersion::Major(MongoDBVersionMajor { major: 8 })
@@ -100,7 +101,7 @@ mod tests {
 
     #[test]
     fn test_parse_major_minor() {
-        let version = MongoDBVersion::try_from("8.1").unwrap();
+        let version = MongoDBVersion::from_str("8.1").unwrap();
         assert_eq!(
             version,
             MongoDBVersion::MajorMinor(MongoDBVersionMajorMinor { major: 8, minor: 1 })
@@ -110,7 +111,7 @@ mod tests {
 
     #[test]
     fn test_parse_major_minor_patch() {
-        let version = MongoDBVersion::try_from("7.3.2").unwrap();
+        let version = MongoDBVersion::from_str("7.3.2").unwrap();
         assert_eq!(
             version,
             MongoDBVersion::MajorMinorPatch(MongoDBVersionMajorMinorPatch {
@@ -124,14 +125,14 @@ mod tests {
 
     #[test]
     fn test_parse_invalid() {
-        let result = MongoDBVersion::try_from("invalid");
+        let result = MongoDBVersion::from_str("invalid");
         assert!(result.is_err());
         assert_eq!(result.unwrap_err(), PARSE_ERROR_MESSAGE);
     }
 
     #[test]
     fn test_parse_too_many_parts() {
-        let result = MongoDBVersion::try_from("1.2.3.4");
+        let result = MongoDBVersion::from_str("1.2.3.4");
         assert!(result.is_err());
         assert_eq!(result.unwrap_err(), PARSE_ERROR_MESSAGE);
     }

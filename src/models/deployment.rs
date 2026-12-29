@@ -1,5 +1,6 @@
 use bollard::models::ContainerInspectResponse;
 use semver::Version;
+use std::str::FromStr;
 
 use crate::models::{
     CreationSource, EmbeddingProviderEndpoint, EnvironmentVariables, GetLocalDeploymentLabelsError,
@@ -186,7 +187,7 @@ fn extract_image_and_tag(
     // A colon only marks a tag if it appears after the last `/`.
     match image_ref.rsplit_once(':') {
         Some((image, tag)) if !tag.contains('/') => {
-            (Some(image.to_string()), ImageTag::try_from(tag).ok())
+            (Some(image.to_string()), ImageTag::from_str(tag).ok())
         }
         _ => (Some(image_ref.to_string()), None),
     }
@@ -343,7 +344,7 @@ mod tests {
         assert_eq!(
             deployment.embedding_provider_endpoint,
             Some(
-                EmbeddingProviderEndpoint::try_from("https://api.voyageai.com/v1/embeddings")
+                EmbeddingProviderEndpoint::from_str("https://api.voyageai.com/v1/embeddings")
                     .unwrap()
             )
         );
