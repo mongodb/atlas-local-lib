@@ -26,6 +26,10 @@ updates:
   # Enable version updates for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
+    groups:
+      apix-action:
+        patterns:
+          - "mongodb/apix-action*"
     schedule:
       interval: "weekly"
       day: "monday"
